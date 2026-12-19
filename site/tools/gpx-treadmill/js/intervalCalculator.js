@@ -139,11 +139,12 @@ const IntervalCalculator = (function() {
             grade = (netElevChange / horizontalDist) * 100;
         }
 
-        // Clamp to treadmill limits
-        let incline = Math.max(minIncline, Math.min(maxIncline, grade));
-
-        // Round to nearest step
-        incline = roundToStep(incline, inclineStep);
+        // Round to the nearest step, then clamp into the treadmill
+        // limits. Clamping first would let rounding push the result
+        // back outside [minIncline, maxIncline] whenever a bound is
+        // not an exact multiple of the step (e.g. grade -10% with
+        // min -3 and step 4 clamped to -3, then rounded to -4).
+        const incline = clampToStep(grade, minIncline, maxIncline, inclineStep);
 
         // Calculate adjusted elevation change based on the treadmill incline
         // This represents what the user will actually experience on the treadmill
@@ -237,6 +238,31 @@ const IntervalCalculator = (function() {
      */
     function roundToStep(value, step) {
         return Math.round(value / step) * step;
+    }
+
+    /**
+     * Rounds a value to the nearest step and clamps it into
+     * [min, max], preserving both properties: the result is a
+     * step multiple and within the bounds. Bounds that are not
+     * step multiples are snapped inward to the nearest attainable
+     * step value. Falls back to a plain clamp when no step
+     * multiple lies within [min, max] (step larger than the range).
+     * @param {number} value - Value to round and clamp
+     * @param {number} min - Lower bound (inclusive)
+     * @param {number} max - Upper bound (inclusive)
+     * @param {number} step - Step size
+     * @returns {number} Rounded, clamped value
+     */
+    function clampToStep(value, min, max, step) {
+        // Small epsilon guards against floating-point error in
+        // min/step and max/step when a bound is a step multiple.
+        const eps = 1e-9;
+        const lo = Math.ceil(min / step - eps) * step;
+        const hi = Math.floor(max / step + eps) * step;
+        if (lo > hi) {
+            return Math.max(min, Math.min(max, roundToStep(value, step)));
+        }
+        return Math.max(lo, Math.min(hi, roundToStep(value, step)));
     }
 
     /**
@@ -347,6 +373,7 @@ const IntervalCalculator = (function() {
     return {
         calculate,
         roundToStep,
+        clampToStep,
         kmToMiles,
         milesToKm,
         metersToFeet,
