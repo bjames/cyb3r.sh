@@ -1,0 +1,25 @@
+{
+  "name": "cyb3r.sh",
+  "version": "1.0.0",
+  "description": "A static Pandoc blog with client-side tools. Articles remain Markdown files in `src/articles/`; the index and RSS workflow is unchanged.",
+  "scripts": {
+    "test": "node scripts/browser-smoke.cjs",
+    "test:smoke": "node scripts/browser-smoke.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bjames/cyb3r.sh.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/bjames/cyb3r.sh/issues"
+  },
+  "homepage": "https://github.com/bjames/cyb3r.sh#readme",
+  "private": "true",
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

@@ -36,7 +36,7 @@ const server = http.createServer((req, res) => {
   }
   await page.setViewportSize({width:1280, height:1000});
   await page.goto(base + '/freeeme.html');
-  assert.deepEqual(await page.locator('.title-links a').allTextContents(), ['index','about','tools','dash']);
+  assert.deepEqual(await page.locator('.title-links a').allTextContents(), ['index','about','tools']);
   const png = await page.evaluate(() => { const c=document.createElement('canvas');c.width=640;c.height=480;const x=c.getContext('2d');x.fillStyle='#6699bb';x.fillRect(0,0,640,480);return c.toDataURL().split(',')[1]; });
   await page.locator('#file').setInputFiles({name:'test.png', mimeType:'image/png', buffer:Buffer.from(png,'base64')});
   await page.waitForFunction(() => !document.querySelector('#save').disabled);
